@@ -42,8 +42,8 @@ use Ecotone\Api\Projecting\FromAggregateStream;
 use Ecotone\Api\Projecting\Projection;
 use Ecotone\Api\Projecting\ProjectionExecution;
 use Ecotone\Test\LicenceTesting;
-use Ramsey\Uuid\Uuid;
 use RuntimeException;
+use Symfony\Component\Uid\Uuid;
 use Test\Ecotone\EventSourcing\Fixture\Ticket\Command\RegisterTicket;
 use Test\Ecotone\EventSourcing\Fixture\Ticket\Event\TicketWasRegistered;
 use Test\Ecotone\EventSourcing\Fixture\Ticket\Ticket;
@@ -66,7 +66,7 @@ final class FlowTrackingProjectionTest extends ProjectingTestCase
         $projection = $this->ticketsProjection();
         $outage = $this->outageRightAfterTheConsumerWork();
         $ecotone = $this->bootstrapEcotone([$projection, $outage]);
-        $tracingId = Uuid::uuid4()->toString();
+        $tracingId = Uuid::v7()->toRfc4122();
         $ecotone->sendCommand(new RegisterTicket('ticket-1', 'User1', 'alert'), metadata: [MessageHeaders::TRACING_ID => $tracingId]);
 
         $outage->armed = true;
@@ -85,7 +85,7 @@ final class FlowTrackingProjectionTest extends ProjectingTestCase
         $ecotone = $this->bootstrapEcotone([$projection]);
         $ecotone->sendCommand(new RegisterTicket('ticket-1', 'User1', 'alert'));
         $ecotone->sendCommand(new RegisterTicket('ticket-2', 'User2', 'alert'));
-        $tracingId = Uuid::uuid4()->toString();
+        $tracingId = Uuid::v7()->toRfc4122();
         $ecotone->sendCommand(new RegisterTicket('ticket-3', 'User3', 'alert'), metadata: [MessageHeaders::TRACING_ID => $tracingId]);
 
         $this->drain($ecotone);
